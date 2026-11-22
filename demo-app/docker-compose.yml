@@ -1,0 +1,14 @@
+# Runs one release of the demo app. IMAGE picks which build to run, so a
+# rollback is: IMAGE=<previous tag> docker compose up -d
+services:
+  app:
+    image: ${IMAGE:-form-post-demo:local}
+    build: .
+    ports:
+      - "${PORT:-8080}:3000"
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:
