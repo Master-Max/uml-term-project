@@ -4,8 +4,8 @@ export const MAX_BODY = 500;
 // Returns { ok: true, data } or { ok: false, errors }.
 export function validatePost(input) {
   const errors = {};
-  const author = typeof input?.author === "string" ? input.author : "";
-  const body = typeof input?.body === "string" ? input.body : "";
+  const author = typeof input?.author === "string" ? input.author.trim() : "";
+  const body = typeof input?.body === "string" ? input.body.trim() : "";
 
   if (!author) errors.author = "Name is required.";
   else if (author.length > MAX_AUTHOR) errors.author = `Name must be ${MAX_AUTHOR} characters or fewer.`;
