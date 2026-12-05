@@ -32,9 +32,50 @@ jobs:
       - run: yarn lint
       - run: yarn test
 
+  # ---- Security (DevSecOps) gates: run in parallel with lint/test ----
+  dependency-audit:
+    name: "Security: dependency audit"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo-app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Fails the run if any production dependency has a HIGH or CRITICAL advisory.
+      - run: yarn audit --groups dependencies --json | node ../security/audit-gate.mjs
+
+  secret-scan:
+    name: "Security: secret scan"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # scan the whole history, not just the last commit
+      # Third-party actions are pinned to a full commit SHA, not a tag (see README).
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sast:
+    name: "Security: static analysis (CodeQL)"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+
   build:
     name: Build and push image
-    needs: test
+    needs: [test, dependency-audit, secret-scan, sast]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
@@ -64,9 +105,28 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  image-scan:
+    name: "Security: image scan (Trivy)"
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Pinned to a commit SHA: trivy-action's tags were hijacked in March 2026.
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ needs.build.outputs.image }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
   deploy-dev:
     name: Deploy to dev (test environment)
-    needs: build
+    needs: [build, image-scan]
     runs-on: ubuntu-latest
     environment: dev
     steps:
