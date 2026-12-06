@@ -17,11 +17,16 @@ Designing and Evaluating a Containerized CI/CD Pipeline".
 ```
 cd demo-app
 yarn install
-npx prisma migrate deploy   # creates dev.db
+yarn db:generate            # generates the Prisma client (needed before seed or tests)
+yarn db:migrate             # creates dev.db from the migrations
 yarn db:seed                # optional synthetic posts
 yarn dev                    # http://localhost:3000
 yarn test                   # lint with: yarn lint
 ```
+
+`yarn dev` and `yarn db:seed` run `prisma generate` themselves. If you see
+`Named export 'PrismaClient' not found`, the Prisma client hasn't been generated
+yet: run `yarn db:generate` and try again.
 
 ## Run a release with Docker
 
