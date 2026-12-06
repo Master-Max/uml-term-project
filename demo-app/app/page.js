@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import PostForm from "./PostForm";
+import Footer from "./Footer";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default async function Home() {
           <p className="meta">{post.author} · {new Date(post.createdAt).toLocaleString("en-US")}</p>
         </div>
       ))}
+      <Footer/>
     </main>
   );
 }
