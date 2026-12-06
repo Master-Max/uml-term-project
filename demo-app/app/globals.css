@@ -1,10 +1,11 @@
-body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; }
+body { font-family: system-ui, sans-serif; margin: 0; background: #1b315c; color: #1d2330; }
 main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
-h1 { font-size: 1.6rem; margin-bottom: 4px; }
-form, .post { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
-label { display: block; font-weight: 600; margin: 8px 0 4px; }
+h1 { font-size: 1.6rem; margin-bottom: 4px; color:#fff}
+p {color:#fff; font-weight: bold;}
+form, .post { background: #4d0f0f; border: 1px solid #dde1e7; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+label { display: block; font-weight: 600; margin: 8px 0 4px; color:#fff}
 input, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #c4cad3; border-radius: 6px; font: inherit; }
-button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 6px; background: #2f5bd3; color: #fff; font: inherit; cursor: pointer; }
+button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 6px; background: #ffa100; color: #FFF; font: inherit; cursor: pointer; font-weight: bold; }
 button:disabled { opacity: 0.6; }
 .error { color: #b42318; font-size: 0.9rem; }
-.meta { color: #5b6472; font-size: 0.85rem; }
+.meta { color: #e9ebee; font-size: 0.85rem; }
