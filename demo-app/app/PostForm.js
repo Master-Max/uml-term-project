@@ -30,7 +30,7 @@ export default function PostForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} id='postform'>
       <label htmlFor="author">Name</label>
       <input id="author" value={author} onChange={(e) => setAuthor(e.target.value)} />
       {errors.author && <p className="error">{errors.author}</p>}
