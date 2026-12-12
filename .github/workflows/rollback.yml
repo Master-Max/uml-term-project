@@ -1,0 +1,60 @@
+name: Rollback
+
+# Timed rollback trial for the term project. Starts the current (or chosen)
+# release, then rolls back to an earlier image tag with deploy/rollback.sh and
+# records how long it took. Run it from the Actions tab: "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      to_version:
+        description: "Earlier image tag to roll back to (for example sha-5618d05)"
+        required: true
+      from_version:
+        description: "Release to roll back from (blank = the commit this runs on)"
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  rollback:
+    name: Roll back production-like environment
+    runs-on: ubuntu-latest
+    # Same gate as a production release: a required reviewer must approve.
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Work out image names
+        id: img
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          FROM="${{ inputs.from_version }}"
+          [ -z "$FROM" ] && FROM=sha-${GITHUB_SHA::7}
+          echo "from=$FROM" >> "$GITHUB_OUTPUT"
+          echo "from_image=ghcr.io/$OWNER/form-post-demo:$FROM" >> "$GITHUB_OUTPUT"
+          echo "to_image=ghcr.io/$OWNER/form-post-demo:${{ inputs.to_version }}" >> "$GITHUB_OUTPUT"
+      - name: Start the release being rolled back
+        run: |
+          docker pull ${{ steps.img.outputs.from_image }}
+          deploy/smoke-deploy.sh ${{ steps.img.outputs.from_image }} ${{ steps.img.outputs.from }}
+      - name: Roll back (timed, includes pulling the older image)
+        id: rb
+        run: |
+          START=$(date +%s)
+          deploy/rollback.sh ${{ steps.img.outputs.to_image }} ${{ inputs.to_version }}
+          echo "seconds=$(( $(date +%s) - START ))" >> "$GITHUB_OUTPUT"
+      - name: Record result
+        run: |
+          {
+            echo "### Rollback result"
+            echo "- From: \`${{ steps.img.outputs.from }}\`"
+            echo "- To: \`${{ inputs.to_version }}\`"
+            echo "- Rollback time (pull + start + smoke checks): ${{ steps.rb.outputs.seconds }} s"
+            echo "- Health check and version check passed on the older release"
+          } >> "$GITHUB_STEP_SUMMARY"

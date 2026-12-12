@@ -1,6 +1,6 @@
 // Jenkins version of .github/workflows/pipeline.yml, for the GitHub Actions vs
 // Jenkins comparison. Same stages, same gates, same scripts.
-// Status: written, not yet run (needs a Jenkins server; see jenkins/README.md).
+// Runs on a local Jenkins server; see jenkins/README.md for setup and the timing sheet.
 pipeline {
   agent any
   options { timestamps(); disableConcurrentBuilds() }
@@ -9,6 +9,9 @@ pipeline {
     IMAGE_NAME = 'form-post-demo'
     VERSION    = "sha-${env.GIT_COMMIT.take(7)}"
     IMAGE      = "${REGISTRY}/${IMAGE_NAME}:${VERSION}"
+    // Containers start inside the Docker-in-Docker sidecar, so smoke checks
+    // reach the app at that host name instead of 127.0.0.1.
+    DEPLOY_HOST = 'docker'
   }
   stages {
     // Tests and security checks run side by side; any failure stops the build.
