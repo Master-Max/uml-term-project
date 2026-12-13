@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Starts one release of the app in a container and checks that it works.
 # Usage: deploy/smoke-deploy.sh <image> <expected-version> [port]
+# Set DEPLOY_HOST when the Docker daemon is not on this machine (Jenkins uses a
+# Docker-in-Docker sidecar named "docker", so the app is reached there).
 # Exits non-zero (and prints container logs) if any check fails.
 set -euo pipefail
 
@@ -8,7 +10,7 @@ IMAGE="$1"
 EXPECTED_VERSION="$2"
 PORT="${3:-8080}"
 NAME="form-post-demo-test"
-URL="http://127.0.0.1:${PORT}"
+URL="http://${DEPLOY_HOST:-127.0.0.1}:${PORT}"
 
 echo "[$(date -u +%T)] Starting ${IMAGE} on port ${PORT}"
 docker rm -f "$NAME" >/dev/null 2>&1 || true
