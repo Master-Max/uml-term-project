@@ -24,7 +24,10 @@ ENV NODE_ENV=production \
 # The app runs with plain node, so remove the npm/yarn CLIs that ship in the base
 # image. The image scan (run #6) found 31 high/critical issues, all inside the
 # bundled npm CLI, none in the app's own packages.
-RUN apk add --no-cache openssl && mkdir -p /app/data && \
+# apk upgrade pulls in Alpine security fixes released after the base image was
+# built. Jenkins build #3 (Dec 18) failed the image scan on a busybox fix
+# (CVE-2026-124747, fixed in 1.38.0-r12) that the base image did not have yet.
+RUN apk upgrade --no-cache && apk add --no-cache openssl && mkdir -p /app/data && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
            /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --from=builder /app/public ./public
